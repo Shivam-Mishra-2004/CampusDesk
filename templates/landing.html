@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}CampusDesk student services{% endblock %}
+{% block content %}
+<div class="gitm-public">
+  <header class="gitm-public-nav">
+    <a class="gitm-wordmark campusdesk-public-wordmark" href="/" aria-label="CampusDesk student services">
+      <span class="campusdesk-crest">C</span>
+      <span class="gitm-wordmark-copy"><b>CampusDesk</b><small>STUDENT SERVICES PORTAL</small></span>
+    </a>
+    <div class="gitm-nav-actions"><span class="campus-location">STUDENT SUPPORT · REQUESTS · APPROVALS</span><a class="button button-outline" href="{{ url_for('login') }}">Student sign in <span>→</span></a></div>
+  </header>
+
+  <main>
+    <section class="gitm-campus-hero">
+      <div class="campus-hero-copy">
+        <div class="campus-kicker"><span></span> STUDENT SERVICES · REQUESTS · APPROVALS</div>
+        <h1>Requests that<br><em>move forward.</em></h1>
+        <p>Submit a request, add supporting documents, receive guidance from the right authority and follow the case through to its outcome.</p>
+        <div class="campus-hero-actions"><a class="button campus-primary" href="{{ url_for('login') }}">Open student portal <span>→</span></a><a class="campus-secondary" href="#services">Explore services <span>↓</span></a></div>
+        <div class="campus-hero-caption"><span class="campus-caption-rule"></span><span>CAMPUSDESK<br><b>From first request to final outcome.</b></span></div>
+      </div>
+      <aside class="campus-status-card" aria-label="How requests move through the portal">
+        <div class="campus-card-top"><span class="card-monogram">G</span><span class="campus-status-live"><i></i> CAMPUS SUPPORT</span></div>
+        <span class="campus-card-label">A MORE DIRECT WAY TO GET HELP</span>
+        <h2>From question<br>to resolution.</h2>
+        <div class="campus-card-steps"><span class="campus-step-done">01 <b>Submit</b></span><i></i><span>02 <b>Review</b></span><i></i><span>03 <b>Resolve</b></span></div>
+        <div class="campus-card-note"><span>✓</span><div><b>Stay informed</b><small>Updates and decisions are kept with your request.</small></div></div>
+      </aside>
+      <div class="campus-hero-foot"><span>CAMPUSDESK · STUDENT SERVICES</span><span>REQUEST · DOCUMENT · GUIDANCE · OUTCOME</span></div>
+    </section>
+
+    <section class="gitm-services" id="services">
+      <div class="gitm-section-heading"><div><span class="gitm-section-kicker">SUPPORT FOR YOUR ACADEMIC JOURNEY</span><h2>Start with what you need.</h2></div><p>Submit a request, follow the review, and see what happens next.</p></div>
+      <div class="gitm-service-grid">
+        <article><span class="gitm-service-number">01</span><span class="gitm-service-icon">↗</span><h3>Academic records</h3><p>Marksheet corrections, transcripts and graduation documents.</p></article>
+        <article><span class="gitm-service-number">02</span><span class="gitm-service-icon">◷</span><h3>Attendance &amp; leave</h3><p>Leave requests, attendance appeals and exam deferrals.</p></article>
+        <article><span class="gitm-service-number">03</span><span class="gitm-service-icon">⌁</span><h3>Campus concerns</h3><p>Classroom issues, timetable changes, facilities and student support.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="gitm-public-footer"><span>CAMPUSDESK · STUDENT SERVICES</span><span>REQUEST TRACKING &amp; DOCUMENT APPROVALS</span></footer>
+</div>
+{% endblock %}

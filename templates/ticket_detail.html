@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ ticket.reference }}{% endblock %}
+{% block crumb %}Request {{ ticket.reference }}{% endblock %}
+{% block content %}
+{% set resolved = ticket.status in ('Resolved', 'Declined') %}
+{% set authority_started = ticket.staff_note or ticket.status != 'Submitted' %}
+{% set authority_done = ticket.staff_note or resolved %}
+<a class="back-link inline-back" href="{{ url_for('dashboard') }}">← Back to overview</a>
+
+<div class="case-header">
+  <div><div class="eyebrow muted-eyebrow">{{ ticket.category|upper }}{% if ticket.priority == 'Time-sensitive' %} · <span class="priority-text">TIME-SENSITIVE</span>{% endif %}</div><h1>{{ ticket.subject }}</h1><p>Request {{ ticket.reference }} <span>·</span> submitted {{ ticket.created_at }}{% if current_role != 'student' %} <span>·</span> by {{ ticket.student_name }}{% endif %}</p></div>
+  <span class="status-badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+</div>
+
+<section class="case-workflow" aria-label="Request workflow">
+  <div class="case-workflow-heading"><span>REQUEST WORKFLOW</span><small>Follow each step to the outcome</small></div>
+  <div class="case-workflow-steps">
+    <div class="case-workflow-step complete"><span class="case-step-marker">✓</span><div><b>Request</b><small>Submitted</small></div></div><i class="case-step-line {{ 'complete' if attachments else '' }}"></i>
+    <div class="case-workflow-step {{ 'complete' if attachments else 'optional' if authority_started else 'current' }}"><span class="case-step-marker">{{ '✓' if attachments else '02' }}</span><div><b>Documents</b><small>{{ attachments|length|string + ' added' if attachments else 'Optional / requested' }}</small></div></div><i class="case-step-line {{ 'complete' if ticket.staff_note else '' }}"></i>
+    <div class="case-workflow-step {{ 'complete' if authority_done else 'current' if authority_started else '' }}"><span class="case-step-marker">{{ '✓' if authority_done else '03' }}</span><div><b>Authority guidance</b><small>{% if ticket.staff_note %}Update shared{% elif resolved %}Reviewed{% else %}Awaiting review{% endif %}</small></div></div><i class="case-step-line {{ 'complete' if resolved else '' }}"></i>
+    <div class="case-workflow-step {{ 'complete' if resolved else '' }}"><span class="case-step-marker">{{ '✓' if resolved else '04' }}</span><div><b>Resolution</b><small>{{ ticket.status if resolved else 'In progress' }}</small></div></div>
+  </div>
+</section>
+
+<div class="case-detail-grid">
+  <main class="case-detail-main">
+    <section class="case-section request-summary">
+      <div class="case-section-heading"><div><span class="case-section-index">01</span><h2>Your request</h2></div><span class="case-section-meta">{{ ticket.priority }}</span></div>
+      <p class="case-request-copy">{{ ticket.details }}</p>
+    </section>
+
+    <section class="case-section case-documents">
+      <div class="case-section-heading"><div><span class="case-section-index">02</span><h2>Supporting documents</h2></div><span class="case-section-meta">{{ attachments|length }} attached</span></div>
+      {% if attachments %}<div class="document-list">{% for file in attachments %}<a class="document-item" href="{{ url_for('download_document', attachment_id=file.id) }}"><span class="file-icon {{ file.original_name.rsplit('.', 1)[-1]|lower }}">{{ file.original_name.rsplit('.', 1)[-1]|upper }}</span><span class="file-copy"><b>{{ file.original_name }}</b><small>Added by {{ file.uploader }} · {{ file.created_at }}</small></span><span class="file-download">↓</span></a>{% endfor %}</div>{% else %}<p class="case-section-help">No documents have been added. Upload supporting evidence if the department requests it.</p>{% endif %}
+      <form class="case-upload-form" method="post" enctype="multipart/form-data" action="{{ url_for('attach_document', ticket_id=ticket.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="more-documents" class="case-file-picker"><span>＋</span> Add document<input id="more-documents" type="file" name="documents" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" multiple required></label><small>PDF, JPG, PNG, DOC, DOCX · Max 8 MB</small><button type="submit" class="button button-outline">Upload</button></form>
+    </section>
+
+    <section class="case-section case-authority {{ 'authority-action-needed' if ticket.status == 'Action required' else '' }}">
+      <div class="case-section-heading"><div><span class="case-section-index">03</span><h2>Authority guidance</h2></div>{% if ticket.staff_note %}<span class="case-section-meta">{{ ticket.assigned_to }}</span>{% else %}<span class="case-section-meta">Awaiting update</span>{% endif %}</div>
+      {% if ticket.staff_note %}<div class="authority-message"><div class="authority-message-heading"><span class="authority-initial">{{ ticket.assigned_to[:1] }}</span><div><b>{{ ticket.assigned_to }}</b><small>{{ 'Decision / resolution note' if resolved else 'Suggestion / next step' }} · {{ ticket.updated_at }}</small></div></div><p>{{ ticket.staff_note }}</p></div>
+      {% else %}<p class="case-section-help">The assigned authority has not shared guidance yet. Any suggestion, request for documents, or decision will appear here.</p>{% endif %}
+      {% if ticket.status == 'Action required' %}<div class="student-action-line"><span>YOUR NEXT STEP</span><b>Review the authority guidance and add the requested documents above.</b></div>{% endif %}
+    </section>
+
+    {% if can_escalate %}<section class="escalation-panel"><div class="escalation-panel-heading"><span class="escalation-emblem">⚑</span><div><div class="eyebrow escalation-eyebrow">LONG WAIT · {{ pending_days }} DAYS WITHOUT AN UPDATE</div><h2>Ask senior leadership to review this request.</h2><p>Your alert will appear in the HOD and administration queue and be added to this request's history.</p></div></div><form method="post" action="{{ url_for('escalate_ticket', ticket_id=ticket.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="escalation-reason">What should leadership know?</label><textarea id="escalation-reason" name="reason" rows="3" minlength="10" maxlength="1000" placeholder="Briefly explain the impact of the delay or the decision you need." required></textarea><div class="escalation-submit"><small>For immediate safety emergencies, contact campus security.</small><button type="submit" class="button escalation-button" onclick="return confirm('Send this leadership alert to the HOD and administration queue?')">Escalate request <span>⚑</span></button></div></form></section>{% elif escalation %}<section class="escalation-panel escalation-sent {{ 'escalation-acknowledged' if escalation.status == 'Acknowledged' else '' }}"><div class="escalation-panel-heading"><span class="escalation-emblem">⚑</span><div><div class="eyebrow escalation-eyebrow">LEADERSHIP ALERT · {{ escalation.status|upper }}</div><h2>{{ 'Your alert has been acknowledged.' if escalation.status == 'Acknowledged' else 'Your request is in the leadership review queue.' }}</h2><p>Escalated by {{ escalation.escalator }} on {{ escalation.escalated_at }}. {{ escalation.reason }}</p>{% if escalation.status == 'Acknowledged' %}<small class="acknowledged-by">Acknowledged by {{ escalation.acknowledger }} on {{ escalation.acknowledged_at }}.</small>{% endif %}</div></div>{% if current_role in ('staff','admin') and escalation.status == 'Open' %}<form method="post" action="{{ url_for('acknowledge_escalation', ticket_id=ticket.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button acknowledge-button">Acknowledge alert <span>✓</span></button></form>{% endif %}</section>{% endif %}
+
+    <section class="case-section case-history"><div class="case-section-heading"><div><span class="case-section-index">04</span><h2>Activity history</h2></div><span class="case-section-meta">{{ events|length }} events</span></div><div class="timeline case-timeline">{% for event in events %}<div class="timeline-item {{ 'done' if loop.last else '' }}"><span class="timeline-dot">{{ '✓' if loop.last else '·' }}</span><div><b>{{ event.event }}</b><small>{{ event.actor }} <i>·</i> {{ event.created_at }}</small></div></div>{% endfor %}</div></section>
+  </main>
+
+  <aside class="case-detail-aside"><section class="case-facts-card"><div class="case-aside-heading"><span>REQUEST RECORD</span><span class="case-record-mark">CD</span></div><div class="case-fact"><span>REFERENCE</span><b>{{ ticket.reference }}</b></div><div class="case-fact"><span>DEPARTMENT</span><b>{{ ticket.department }}</b></div><div class="case-fact"><span>ASSIGNED AUTHORITY</span><b>{{ ticket.assigned_to }}</b></div><div class="case-fact"><span>STATUS</span><b><span class="status-badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></b></div><div class="case-fact"><span>LAST UPDATED</span><b>{{ ticket.updated_at }}</b></div><div class="case-fact"><span>WAITING</span><b>{{ pending_days }} day{{ 's' if pending_days != 1 else '' }} since last update</b></div></section>
+  {% if current_role in ('staff','admin') %}<section class="case-authority-editor"><div class="case-editor-kicker">AUTHORITY WORKSPACE</div><h2>Share guidance</h2><p>Give the student a clear suggestion, document request, or decision.</p><form method="post" action="{{ url_for('update_ticket', ticket_id=ticket.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="status">Request status</label><select id="status" name="status">{% for s in statuses %}<option {{ 'selected' if s == ticket.status else '' }}>{{ s }}</option>{% endfor %}</select><label for="staff_note">Suggestion or decision</label><textarea id="staff_note" name="staff_note" rows="5" placeholder="Tell the student what is needed next, or record the decision.">{{ ticket.staff_note }}</textarea><button class="button button-primary" type="submit">Share update <span>→</span></button></form></section>{% endif %}</aside>
+</div>
+{% endblock %}

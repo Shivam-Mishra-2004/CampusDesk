@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}CampusDesk sign in{% endblock %}
+{% block content %}
+<div class="gitm-login-layout">
+  <section class="gitm-login-campus">
+    <a class="gitm-wordmark gitm-wordmark-light" href="/" aria-label="CampusDesk home"><span class="campusdesk-crest">C</span><span class="gitm-wordmark-copy"><b>CampusDesk</b><small>STUDENT SERVICES PORTAL</small></span></a>
+    <div class="gitm-login-message"><span class="campus-kicker"><span></span> STUDENT SERVICES</span><h1>Clear requests.<br>Clear outcomes.</h1><p>Connect with your department, share the documents they need, and follow every update through to resolution.</p></div>
+    <div class="gitm-login-location"><span>CAMPUSDESK</span><b>Student request and approval portal</b></div>
+  </section>
+  <section class="gitm-login-form-side">
+    <a class="gitm-mobile-wordmark" href="/"><span class="campusdesk-crest">C</span><span><b>CampusDesk</b><small>STUDENT SERVICES</small></span></a>
+    <div class="gitm-login-form-wrap">
+      <div class="gitm-form-eyebrow"><span></span> SECURE CAMPUS ACCESS</div>
+      <h2>Welcome back.</h2>
+      <p class="gitm-form-intro">Sign in with your campus account to continue.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="gitm-login-messages">{% for category, message in messages %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+      <form method="post" class="auth-form gitm-auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="email">Campus email</label><div class="input-wrap"><span>@</span><input id="email" name="email" type="email" placeholder="you@campus.edu" required autocomplete="username"></div>
+        <label for="password">Password</label><div class="input-wrap"><span>•</span><input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password"></div>
+        <button class="button button-primary full-button gitm-signin" type="submit">Sign in <span>→</span></button>
+      </form>
+      <div class="gitm-demo-access"><div><b>Demo access</b><span>For local project evaluation</span></div><span>Student</span><code>student@campus.edu · student123</code><span>HOD</span><code>hod@campus.edu · hod123</code><span>Admin</span><code>admin@campus.edu · admin123</code></div>
+      <p class="gitm-login-help">Need help accessing the portal? <a href="mailto:studentservices@campus.edu">Contact student services</a></p>
+    </div>
+    <a class="gitm-back-home" href="/">← Back to CampusDesk</a>
+  </section>
+</div>
+{% endblock %}
