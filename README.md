@@ -4,19 +4,8 @@ CampusDesk is a student request and document approval portal built with Flask an
 
 ## Run locally
 
-On Windows, double-click `start.bat`. It installs Flask if needed and keeps the server running in a visible terminal. Leave that window open and visit http://localhost:8000. Close the terminal to stop the app.
+On Windows, double-click `start.bat`. It installs Flask if needed and keeps the server running in a visible terminal. 
 
-Or run manually:
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
-```
-
-Open http://localhost:8000.
 
 ## Demo accounts
 
